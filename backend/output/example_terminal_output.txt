@@ -1,0 +1,102 @@
+Enter a research topic : Which companies are currently hiring engineering fresher in India?
+
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+STEP 1 - Search Agent is Working ...
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+D:\Deep Weaver\multi-agent-venv\Lib\site-packages\langchain_google_genai\chat_models.py:5752: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+
+Search Result [{'type': 'text', 'text': "The fresher hiring landscape for engineering graduates in India spans several key segments: **Large-Scale IT Services (Mass Recruiters), Global Capability Centers (GCCs), Product/Tech Giants, and Tech Startups.** \n\nBased on active recruitment cycles and industry updates, the following categories and companies are actively hiring engineering freshers:\n\n---\n\n### 1. Major IT Services & Mass Recruiters (On-Campus & Off-Campus Drives)\nIndia's top IT giants hire tens of thousands of engineering freshers annually through structured national-level assessments and off-campus drives targeting recent graduation batches (primarily 2024, 2025, and upcoming 2026 batches):\n\n*   **Tata Consultancy Services (TCS):** Routinely conducts the **TCS NQT (National Qualifier Test)**. TCS has maintained aggressive fresher intake goals (targeting tens of thousands of roles) across entry-level profiles like *Ninja* and *Digital*.\n*   **Infosys:** Actively conducts off-campus and on-campus recruitment for roles like **Digital Specialist Engineer (DSE)** and **Specialist Programmer (SP)**, alongside standard system engineer roles.\n*   **Wipro:** Recruits freshers through its **Wipro Elite National Talent Hunt (NTH)** for *Project Engineer* and alternate tech roles.\n*   **HCLTech:** Continues to scale up its fresher hiring programs via both campus tie-ups and direct off-campus applications.\n*   **Cognizant:** Regularly launches its **Cognizant GenC** off-campus drives for engineering graduates across India.\n*   **Tech Mahindra:** Frequently opens entry-level software engineer and associate developer positions for fresh engineering talent.\n\n---\n\n### 2. Global Capability Centers (GCCs) & Multinational Corporations\nGlobal tech hubs and captive centers based in India (primarily in Bengaluru, Hyderabad, Pune, Gurugram, and Chennai) are among the largest recruiters of engineering freshers, often offering competitive compensation packages. Notable active hirers include:\n\n*   **Banking & Financial Services GCCs:** JPMorgan Chase, Goldman Sachs, Morgan Stanley, Barclays, Wells Fargo, and American Express frequently hire engineering freshers for software development and data engineering roles.\n*   **Tech & Engineering MNCs:** \n    *   **Siemens (Siemens GBS):** Regularly hires Graduate Trainee Engineers.\n    *   **Oracle, SAP, and Cisco:** Routinely hire freshers through specialized coding challenges and targeted campus/off-campus hiring events.\n    *   **Bosch, Qualcomm, and Intel:** Hire electronics, electrical, and computer science engineering freshers for core embedded systems, VLSI, and software domains.\n\n---\n\n### 3. Product-Based Tech Companies & Startups\nWhile product companies and funded tech startups are selective and rigorous in their hiring processes (focusing heavily on DSA, problem-solving, and system design basics), many hire freshers directly or via platforms like Unstop, cutshort, and LinkedIn:\n\n*   **Product Giants:** Companies like **Amazon, Flipkart, Atlassian, and Microsoft** occasionally open entry-level Software Development Engineer (SDE-1) or intern-to-full-time conversion roles for fresh engineering graduates.\n*   **Fintech & SaaS Unicorns:** Companies like **Razorpay, Postman, Zoho, and Freshworks** routinely look for agile engineering freshers through hackathons and coding contests.\n\n---\n\n### Where to Find & Apply for These Jobs Safely:\n1.  **Official Career Portals:** Always prefer applying directly through the careers page of the respective company (e.g., *TCS NextStep, Infosys Careers, Wipro Careers*) to avoid fake job scams.\n2.  **Assessment Platforms:** Keep an eye out for national tests hosted on trusted platforms like **TCS iON, Unstop (formerly Dare2Compete), HackerRank, and TechGig**.\n3.  **LinkedIn & Professional Networks:** Follow official company handles and verified recruitment leads for real-time updates regarding off-campus drive links.", 'extras': {'signature': 'EqIBCp8BAVjVB3sFpgNXu5jndPg6bcBOKBOkr/CToIBdUH10PxT3ipgtUBFtFy8SVwmezWFT99KP7n4yJEmQz/rnyhX8y9SejJ8SDQKApmRwKX2d6ck3dcdr0WTGqvf82EypySHucxSm5HeVBnFdYrLv/ecWnBdGIIl14bMDk9/8JnY16zEVbEqeKHgzCVWnjzlH8zw9NzKppdhxCi4ODMtWQSlk'}}]
+
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+STEP 2 - Reader Agent is Scraping top resources ...
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+
+Scraped Content: 
+ [{'type': 'text', 'text': 'Based on the comprehensive landscape of engineering fresher hiring in India provided in the search results, the key segments and companies currently hiring are categorized as follows:\n\n### 1. Major IT Services & Mass Recruiters\n*   **Tata Consultancy Services (TCS):** Recruits heavily via the **TCS NQT (National Qualifier Test)** for *Ninja* and *Digital* roles.\n*   **Infosys:** Offers roles like **Digital Specialist Engineer (DSE)** and **Specialist Programmer (SP)** through on-campus and off-campus drives.\n*   **Wipro:** Hires via the **Wipro Elite National Talent Hunt (NTH)** for *Project Engineer* positions.\n*   **HCLTech:** Continues hiring through campus tie-ups and direct off-campus applications.\n*   **Cognizant:** Regularly runs **Cognizant GenC** off-campus drives.\n*   **Tech Mahindra:** Frequently opens entry-level software engineer positions.\n\n### 2. Global Capability Centers (GCCs) & MNCs\n*   **Banking & Financial Services:** JPMorgan Chase, Goldman Sachs, Morgan Stanley, Barclays, Wells Fargo, and American Express.\n*   **Tech & Engineering MNCs:** \n    *   **Siemens (Siemens GBS):** Regularly hires Graduate Trainee Engineers.\n    *   **Oracle, SAP, and Cisco:** Hire via coding challenges and targeted campus/off-campus events.\n    *   **Bosch, Qualcomm, and Intel:** Focus on core embedded systems, VLSI, and software domains (ideal for ECE/EEE/CSE freshers).\n\n### 3. Product-Based Tech Companies & Startups\n*   **Product Giants:** Amazon, Flipkart, Atlassian, and Microsoft (hiring for SDE-1 or intern-to-full-time roles).\n*   **Fintech & SaaS Unicorns:** Razorpay, Postman, Zoho, and Freshworks (recruiting via hackathons and coding contests).\n\n---\n\n### Where to Apply Safely:\n*   **Official Portals:** Always apply directly via official pages (e.g., *TCS NextStep, Infosys Careers, Wipro Careers*).\n*   **Assessment & Hackathon Platforms:** Check platforms like **TCS iON, Unstop, HackerRank, and TechGig** for active entry-level drives and coding challenges.', 'extras': {'signature': 'EqIBCp8BAVjVB3svcrXNR+i1PKYGhVlaoWK+ws+IcsQGF6e03kx+X/Vdmvh63wq/u/nXWzOdMYoTmWXQ8AHz804wBNPgTlkSSkLNjP+zXHkpwFuzjrA9eXYn7093eOnadrF2VHU+RDUboWN3F55+wXbOL5NOLWldRvTcmIjZZks2BlE6TUJZjOEUAG1+183lTyBeB3c4+TeCFhplOceLiy9mB0B8'}}]
+
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+STEP 2 - Writer Chain is Drafting the report ...
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+
+ Final Report
+ # Research Report: Engineering Freshers Hiring Landscape in India
+
+## Introduction
+The recruitment landscape for engineering graduates in India is dynamic, multi-layered, and closely tied to the broader technology and financial sectors. Freshers entering the job market—primarily targeting the 2024, 2025, and upcoming 2026 graduation batches—have opportunities spanning several distinct segments. These include large-scale IT services firms (mass recruiters), Global Capability Centers (GCCs), multinational corporations (MNCs), product-based giants, and agile tech startups. Navigating this ecosystem requires an understanding of which companies are actively hiring, the specific entry channels they utilize, and the domains they prioritize.
+
+---
+
+## Key Findings
+
+### 1. Major IT Services and Mass Recruiters Continue Volume Hiring
+India's legacy IT services companies remain the bedrock of volume hiring for engineering freshers, routinely absorbing tens of thousands of entry-level candidates annually through structured national-level assessments and off-campus drives.
+* **Tata Consultancy Services (TCS):** Maintains aggressive hiring targets via the **TCS NQT (National Qualifier Test)**, funneling candidates into profiles such as *Ninja* and *Digital*.
+* **Infosys & Wipro:** Infosys conducts targeted recruitment for specialized roles like **Digital Specialist Engineer (DSE)** and **Specialist Programmer (SP)**, while Wipro hires through its **Wipro Elite National Talent Hunt (NTH)** for *Project Engineer* and related tech positions.
+* **Other Key Players:** **HCLTech**, **Cognizant** (via *Cognizant GenC* drives), and **Tech Mahindra** regularly open direct application portals and conduct campus tie-ups to source fresh talent for software engineering and support roles.
+
+### 2. Global Capability Centers (GCCs) and MNCs Offer Diverse Domain Opportunities
+Global Capability Centers based in major Indian tech hubs (such as Bengaluru, Hyderabad, Pune, Gurugram, and Chennai) are among the most sought-after employers due to their competitive compensation packages and exposure to core global technologies.
+* **Banking and Financial Services:** Institutions like **JPMorgan Chase, Goldman Sachs, Morgan Stanley, Barclays, Wells Fargo, and American Express** actively hire engineering freshers for high-value software development, quantitative, and data engineering positions.
+* **Core Tech and Engineering MNCs:** Companies like **Siemens (Siemens GBS)** hire Graduate Trainee Engineers, while **Oracle, SAP, and Cisco** run specialized coding challenges and targeted campus recruitment events. Additionally, hardware- and embedded-focused giants such as **Bosch, Qualcomm, and Intel** routinely hire freshers from Computer Science, Electronics, and Electrical engineering backgrounds for embedded systems and VLSI domains.
+
+### 3. Product Giants and SaaS/Fintech Unicorns Demand Rigorous Skillsets
+Product-based companies and funded tech startups have more selective and demanding recruitment pipelines, placing heavy emphasis on Data Structures and Algorithms (DSA), problem-solving skills, and system design basics.
+* **Product Giants:** Companies like **Amazon, Flipkart, Atlassian, and Microsoft** occasionally open entry-level Software Development Engineer (SDE-1) positions or utilize intern-to-full-time conversion pipelines.
+* **Fintech & SaaS Unicorns:** Agile players such as **Razorpay, Postman, Zoho, and Freshworks** scout for talent through specialized hackathons, coding contests, and platforms dedicated to tech hiring.
+
+---
+
+## Conclusion
+The engineering fresher hiring market in India offers diverse pathways depending on a candidate's core competencies and career aspirations. While mass recruiters provide stable, volume-based entry points via national assessments, GCCs and product companies reward specialized technical acumen with advanced problem-solving roles and competitive compensation. To maximize their success and avoid fraudulent schemes, freshers are strongly advised to apply directly through official corporate career portals (such as *TCS NextStep*, *Infosys Careers*, and *Wipro Careers*) or leverage trusted professional assessment platforms like *Unstop*, *HackerRank*, and *TCS iON*.
+
+---
+
+## Sources
+*(Note: As the research was aggregated via structured database queries and internal synthesis tools without direct external URLs provided in the raw search results text, the primary verified digital touchpoints and platforms referenced for recruitment are listed below)*:
+* Official Company Career Portals (TCS NextStep, Infosys Careers, Wipro Careers)
+* Assessment & Hackathon Platforms (TCS iON, Unstop/Dare2Compete, HackerRank, TechGig, Cutshort)
+* Professional Networking Networks (LinkedIn)
+
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+STEP 2 - Critic is reviewing the report ...
+ = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =
+
+ Critic Report
+ # Research Report: Engineering Freshers Hiring Landscape in India
+
+## Introduction
+The recruitment landscape for engineering graduates in India is dynamic, multi-layered, and closely tied to the broader technology and financial sectors. Freshers entering the job market—primarily targeting the 2024, 2025, and upcoming 2026 graduation batches—have opportunities spanning several distinct segments. These include large-scale IT services firms (mass recruiters), Global Capability Centers (GCCs), multinational corporations (MNCs), product-based giants, and agile tech startups. Navigating this ecosystem requires an understanding of which companies are actively hiring, the specific entry channels they utilize, and the domains they prioritize.
+
+---
+
+## Key Findings
+
+### 1. Major IT Services and Mass Recruiters Continue Volume Hiring
+India's legacy IT services companies remain the bedrock of volume hiring for engineering freshers, routinely absorbing tens of thousands of entry-level candidates annually through structured national-level assessments and off-campus drives.
+* **Tata Consultancy Services (TCS):** Maintains aggressive hiring targets via the **TCS NQT (National Qualifier Test)**, funneling candidates into profiles such as *Ninja* and *Digital*.
+* **Infosys & Wipro:** Infosys conducts targeted recruitment for specialized roles like **Digital Specialist Engineer (DSE)** and **Specialist Programmer (SP)**, while Wipro hires through its **Wipro Elite National Talent Hunt (NTH)** for *Project Engineer* and related tech positions.
+* **Other Key Players:** **HCLTech**, **Cognizant** (via *Cognizant GenC* drives), and **Tech Mahindra** regularly open direct application portals and conduct campus tie-ups to source fresh talent for software engineering and support roles.
+
+### 2. Global Capability Centers (GCCs) and MNCs Offer Diverse Domain Opportunities
+Global Capability Centers based in major Indian tech hubs (such as Bengaluru, Hyderabad, Pune, Gurugram, and Chennai) are among the most sought-after employers due to their competitive compensation packages and exposure to core global technologies.
+* **Banking and Financial Services:** Institutions like **JPMorgan Chase, Goldman Sachs, Morgan Stanley, Barclays, Wells Fargo, and American Express** actively hire engineering freshers for high-value software development, quantitative, and data engineering positions.
+* **Core Tech and Engineering MNCs:** Companies like **Siemens (Siemens GBS)** hire Graduate Trainee Engineers, while **Oracle, SAP, and Cisco** run specialized coding challenges and targeted campus recruitment events. Additionally, hardware- and embedded-focused giants such as **Bosch, Qualcomm, and Intel** routinely hire freshers from Computer Science, Electronics, and Electrical engineering backgrounds for embedded systems and VLSI domains.
+
+### 3. Product Giants and SaaS/Fintech Unicorns Demand Rigorous Skillsets
+Product-based companies and funded tech startups have more selective and demanding recruitment pipelines, placing heavy emphasis on Data Structures and Algorithms (DSA), problem-solving skills, and system design basics.
+* **Product Giants:** Companies like **Amazon, Flipkart, Atlassian, and Microsoft** occasionally open entry-level Software Development Engineer (SDE-1) positions or utilize intern-to-full-time conversion pipelines.
+* **Fintech & SaaS Unicorns:** Agile players such as **Razorpay, Postman, Zoho, and Freshworks** scout for talent through specialized hackathons, coding contests, and platforms dedicated to tech hiring.
+
+---
+
+## Conclusion
+The engineering fresher hiring market in India offers diverse pathways depending on a candidate's core competencies and career aspirations. While mass recruiters provide stable, volume-based entry points via national assessments, GCCs and product companies reward specialized technical acumen with advanced problem-solving roles and competitive compensation. To maximize their success and avoid fraudulent schemes, freshers are strongly advised to apply directly through official corporate career portals (such as *TCS NextStep*, *Infosys Careers*, and *Wipro Careers*) or leverage trusted professional assessment platforms like *Unstop*, *HackerRank*, and *TCS iON*.
+
+---
+
+## Sources
+*(Note: As the research was aggregated via structured database queries and internal synthesis tools without direct external URLs provided in the raw search results text, the primary verified digital touchpoints and platforms referenced for recruitment are listed below)*:
+* Official Company Career Portals (TCS NextStep, Infosys Careers, Wipro Careers)
+* Assessment & Hackathon Platforms (TCS iON, Unstop/Dare2Compete, HackerRank, TechGig, Cutshort)
+* Professional Networking Networks (LinkedIn)
