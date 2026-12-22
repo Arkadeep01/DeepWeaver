@@ -1,13 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>DeepWeaver - Multi-Research Agent Workspace</title>
+    <meta name="description" content="Multi-research agent workspace with live agent progress streams, multi-format document auto-indexing, vector chunk inspection, scoped or global RAG chat, SSE streaming, retrieval logs, and persistent memory." />
+    <meta property="og:title" content="DeepWeaver - Multi-Research Agent Workspace" />
+    <meta property="og:description" content="Multi-research agent workspace with live agent progress streams, multi-format document auto-indexing, vector chunk inspection, scoped or global RAG chat, SSE streaming, retrieval logs, and persistent memory." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('cobalt_index_theme_v1');
+          var valid = t === 'blue' || t === 'red' || t === 'green' || t === 'yellow';
+          document.documentElement.setAttribute('data-theme', valid ? t : 'blue');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'blue');
+        }
+      })();
+    </script>
   </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+  <body class="bg-canvas text-[#F0F6FC] antialiased selection:bg-accent/25 selection:text-[#F0F6FC]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
