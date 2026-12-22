@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidThemeId, resolveThemeId, THEME_OPTIONS } from './theme';
+import { isValidThemeId, resolveThemeId, THEME_OPTIONS } from './theme.ts';
 
 test('THEME_OPTIONS includes blue, red, green, and yellow', () => {
   assert.deepEqual(

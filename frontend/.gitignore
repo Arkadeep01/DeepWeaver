@@ -69,3 +69,7 @@ desktop.ini
 # Generated assets / optional local files
 public/mockServiceWorker.js
 storybook-static/
+
+# Track DeepWeaver frontend API clients
+!/frontend/src/lib/
+!/frontend/src/lib/*.ts
