@@ -1,13 +1,13 @@
 """DeepWeaver FastAPI entry point for local, single-user development."""
 
 import os
-import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Response
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.middleware.cors import CORSMiddleware
+from backend.security.auth import build_auth
 
 # Load backend/.env before importing modules that read environment variables.
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -15,41 +15,16 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 from backend.database.connection import get_connection
 from backend.routes.conversations import build_conversations_router
 from backend.routes.messages import build_messages_router
+from backend.services.qa_adapter import answer_scoped_question, stream_scoped_question
 
 
-def create_app(*, answerer=None) -> FastAPI:
-    # This token authorizes one stable local owner, not multiple user accounts.
-    token = os.getenv("DEEPWEAVER_API_TOKEN", "")
-    owner_id = os.getenv("DEEPWEAVER_OWNER_ID", "local-user").strip()
-    bearer = HTTPBearer(auto_error=False, scheme_name="DeepWeaverBearer")
+def create_app(*, answerer=None, stream_answerer=None) -> FastAPI:
+    get_current_user_id, validate_startup = build_auth()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        if len(token) < 32 or not owner_id:
-            raise RuntimeError(
-                "Set DEEPWEAVER_API_TOKEN (at least 32 characters) "
-                "and a non-empty DEEPWEAVER_OWNER_ID in backend/.env."
-            )
-        # Schema setup is explicit; never run DDL or AI research on startup.
+        validate_startup()
         yield
-
-    def get_current_user_id(
-        credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
-    ) -> str:
-        if (
-            not token
-            or credentials is None
-            or credentials.scheme.lower() != "bearer"
-            or not secrets.compare_digest(
-                credentials.credentials.encode("utf-8"), token.encode("utf-8")
-            )
-        ):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid or missing API token",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-        return owner_id
 
     app = FastAPI(
         title="DeepWeaver API",
@@ -59,11 +34,22 @@ def create_app(*, answerer=None) -> FastAPI:
         debug=False,
     )
 
+    origins = [x.strip() for x in os.getenv("DEEPWEAVER_CORS_ORIGINS", "").split(",") if x.strip()]
+    if any(x == "*" for x in origins):
+        raise RuntimeError("Configure explicit frontend origins, not wildcard CORS")
+    if origins:
+        app.add_middleware(
+            CORSMiddleware, allow_origins=origins, allow_credentials=False,
+            allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "Accept"],
+            expose_headers=["Content-Disposition"],
+        )
+
     # Omit pipeline/resolver arguments: the existing service defaults invoke
     # backend.src.pipeline.run_research_pipeline and the configured Gemini model.
     app.include_router(build_conversations_router(get_current_user_id))
     app.include_router(
-        build_messages_router(get_current_user_id, answerer=answerer)
+        build_messages_router(get_current_user_id, answerer=answerer, stream_answerer=stream_answerer)
     )
 
     @app.get("/api/health", tags=["Health"])
@@ -99,11 +85,11 @@ def create_app(*, answerer=None) -> FastAPI:
     return app
 
 
-app = create_app()
+app = create_app(answerer=answer_scoped_question, stream_answerer=stream_scoped_question)
 
 
 if __name__ == "__main__":
     import uvicorn
 
     # Development server: do not expose the single-user token setup publicly.
-    uvicorn.run(app, host="127.0.0.1", port=8010)
+    uvicorn.run(app, host="127.0.0.1", port=8000)

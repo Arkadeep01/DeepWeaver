@@ -152,20 +152,29 @@ def submit_message(
         raise ValueError("Unsupported execution mode")
     if mode == "qa" and answerer is None:
         raise ValueError("An existing scoped Q&A handler must be supplied")
+    if mode == "qa" and research_run_id is None:
+        raise conversations.ConflictError("Select a completed research run for Q&A")
     if mode == "research" and research_run_id is not None:
         raise ValueError("A saved report can only be selected for Q&A")
 
     # Validate explicit report scope before creating an assistant placeholder.
     selected_run = _resolve_selected_run(user_id, conversation_id, research_run_id)
-    user_message, assistant, created = messages.begin_turn(user_id, conversation_id, data)
+    turn_metadata = {"mode": mode, "research_run_id": (
+        str(UUID(str(research_run_id))) if research_run_id is not None else None
+    )}
+    user_message, assistant, created = messages.begin_turn(
+        user_id, conversation_id, data, turn_metadata=turn_metadata,
+    )
     if not created:
         # Do not restart model execution for a duplicate request.
         runs = research.list_research_runs(user_id, assistant.id)
         return TurnResult(user_message, assistant, False, runs[0] if runs else None)
 
     try:
-        memory = build_memory(user_id, conversation_id,
-                              before_sequence=user_message.sequence)
+        memory = build_memory(
+            user_id, conversation_id, before_sequence=user_message.sequence,
+            research_run_id=selected_run["id"] if mode == "qa" else None,
+        )
         if mode == "research":
             resolved = resolve_query(data.content, memory, resolver=resolver)
             if resolved.requires_clarification:
@@ -191,7 +200,7 @@ def submit_message(
             if current.status.value in {"pending", "streaming"}:
                 status = "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed"
                 messages.update_assistant_message(
-                    user_id, assistant.id, status, metadata={"error": f"turn_{status}"},
+                    user_id, assistant.id, status, metadata={**current.metadata, "error": f"turn_{status}"},
                 )
         except Exception:
             logger.warning("Could not finalize turn %s", assistant.id)

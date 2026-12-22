@@ -51,25 +51,21 @@ def list_messages(user_id: str, conversation_id: UUID | str, *,
     with repository_connection() as conn:
         cid, _ = require_conversation(conn, user_id, conversation_id)
         total = conn.execute(
-          "SELECT COUNT(*) FROM messages WHERE conversation_id = ?", (cid,)
+            "SELECT COUNT(*) FROM messages WHERE conversation_id = ?", (cid,)
         ).fetchone()[0]
         rows = conn.execute(
-          f"""SELECT {MESSAGE_COLUMNS} FROM messages m
-            WHERE m.conversation_id = ?
-            ORDER BY m.sequence ASC LIMIT ? OFFSET ?""",
-          (cid, limit, offset),
+            f"""SELECT {MESSAGE_COLUMNS} FROM messages m
+                WHERE m.conversation_id = ?
+                ORDER BY m.sequence ASC LIMIT ? OFFSET ?""",
+            (cid, limit, offset),
         ).fetchall()
-        return MessageListResponse(
-          items=[
-            message_from_row(row) 
-            for row in rows
-          ],
-          total=total, limit=limit, offset=offset
-        )
+        return MessageListResponse(items=[message_from_row(row) for row in rows],
+                                   total=total, limit=limit, offset=offset)
 
 
 def begin_turn(user_id: str, conversation_id: UUID | str,
-               data: MessageCreate) -> tuple[MessageResponse, MessageResponse, bool]:
+               data: MessageCreate, *, turn_metadata: dict | None = None
+               ) -> tuple[MessageResponse, MessageResponse, bool]:
     """Atomically create a user message and pending assistant message.
 
     Returns (user_message, assistant_message, created). Only execute AI work
@@ -84,19 +80,27 @@ def begin_turn(user_id: str, conversation_id: UUID | str,
                 ORDER BY m.sequence ASC""", (cid, rid),
         ).fetchall()
         if rows:
-          messages = [message_from_row(row) for row in rows]
-          if len(messages) != 2 or messages[0].role.value != "user" or messages[1].role.value != "assistant":
-              raise ConflictError("Existing request has an incomplete turn")
-          if messages[0].content != data.content:
-              raise ConflictError("Request ID already used for a different message")
-          return messages[0], messages[1], False
+            messages = [message_from_row(row) for row in rows]
+            if len(messages) != 2 or messages[0].role.value != "user" or messages[1].role.value != "assistant":
+                raise ConflictError("Existing request has an incomplete turn")
+            if messages[0].content != data.content:
+                raise ConflictError("Request ID already used for a different message")
+            if turn_metadata is not None:
+                recorded = messages[0].metadata
+                previous_scope = (recorded.get("mode", "research"),
+                                  recorded.get("research_run_id"))
+                requested_scope = (turn_metadata.get("mode", "research"),
+                                   turn_metadata.get("research_run_id"))
+                if previous_scope != requested_scope:
+                    raise ConflictError("Request ID already used for a different mode or report")
+            return messages[0], messages[1], False
 
         if archived:
             raise ConflictError("Unarchive the conversation before sending messages")
         active = conn.execute(
             """SELECT 1 FROM messages
-                WHERE conversation_id = ? AND role = 'assistant'
-                AND status IN ('pending', 'streaming') LIMIT 1""", (cid,),
+               WHERE conversation_id = ? AND role = 'assistant'
+               AND status IN ('pending', 'streaming') LIMIT 1""", (cid,),
         ).fetchone()
         if active:
             raise ConflictError("Another response is already in progress")
@@ -109,13 +113,14 @@ def begin_turn(user_id: str, conversation_id: UUID | str,
         user_message_id, assistant_message_id = str(uuid4()), str(uuid4())
         now = utc_now()
         sql = """INSERT INTO messages
-                  (id, conversation_id, role, content, sequence, status, request_id,
-                  created_at, updated_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+                 (id, conversation_id, role, content, sequence, status, request_id,
+                  created_at, updated_at, metadata)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+        metadata_json = encode_json(turn_metadata or {})
         conn.execute(sql, (user_message_id, cid, "user", data.content, sequence,
-                            "completed", rid, now, now))
+                           "completed", rid, now, now, metadata_json))
         conn.execute(sql, (assistant_message_id, cid, "assistant", "", sequence + 1,
-                            "pending", rid, now, now))
+                           "pending", rid, now, now, metadata_json))
         touch_conversation(conn, cid)
         return _get(conn, user_id, user_message_id), _get(conn, user_id, assistant_message_id), True
 

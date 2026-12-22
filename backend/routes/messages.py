@@ -7,6 +7,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, model_validator
+from fastapi.responses import StreamingResponse
+from backend.services.stream_service import stream_turn
 
 from backend.repositories import message_repository as message_repo
 from backend.repositories.conversation_repository import NotFoundError
@@ -26,6 +28,8 @@ class MessageSubmit(MessageCreate):
     def validate_scope(self):
         if self.mode == "research" and self.research_run_id is not None:
             raise ValueError("research_run_id is only supported in qa mode")
+        if self.mode == "qa" and self.research_run_id is None:
+            raise ValueError("research_run_id is required in qa mode")
         return self
 
 
@@ -70,6 +74,7 @@ def _list_thread_runs(user_id: str, conversation_id: UUID, message_id: UUID):
 def build_messages_router(
     get_current_user_id: Callable, *,
     answerer: Callable | None = None,
+    stream_answerer: Callable | None = None,
     pipeline: Callable | None = None,
     resolver: Callable | None = None,
 ) -> APIRouter:
@@ -117,6 +122,33 @@ def build_messages_router(
             assistant_message=result.assistant_message,
             created=result.created,
             research_run=result.research_run,
+        )
+
+    @router.post("/{conversation_id}/messages/stream", response_class=StreamingResponse)
+    def submit_stream(
+        conversation_id: UUID, data: MessageSubmit,
+        user_id: str = Depends(require_owner),
+    ):
+        if data.mode != "qa":
+            raise HTTPException(status_code=422, detail="Streaming is available for scoped Q&A only")
+        if stream_answerer is None:
+            raise HTTPException(status_code=501, detail="Streaming Q&A is not configured")
+        # Validate ownership and saved report before sending headers. The actual
+        # service repeats these checks within its normal turn orchestration.
+        call_service(service.get_conversation, user_id, conversation_id)
+        call_service(service._resolve_selected_run, user_id, conversation_id, data.research_run_id)
+        message = MessageCreate(content=data.content, request_id=data.request_id)
+
+        def execute(on_chunk):
+            return service.submit_message(
+                user_id, conversation_id, message, mode="qa",
+                research_run_id=data.research_run_id, answerer=stream_answerer,
+                on_chunk=on_chunk,
+            )
+
+        return StreamingResponse(
+            stream_turn(execute), media_type="text/event-stream",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         )
 
     @router.get("/{conversation_id}/messages/{message_id}", response_model=MessageResponse)

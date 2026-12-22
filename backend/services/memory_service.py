@@ -43,7 +43,8 @@ def _fit_latest(item: dict, budget: int) -> dict | None:
 
 def build_memory(user_id: str, conversation_id: UUID | str, *,
                  before_sequence: int | None = None,
-                 history_budget_bytes: int = DEFAULT_HISTORY_BUDGET_BYTES) -> MemoryContext:
+                 history_budget_bytes: int = DEFAULT_HISTORY_BUDGET_BYTES,
+                 research_run_id: UUID | str | None = None) -> MemoryContext:
     """Load prior completed messages, excluding the current turn.
 
     history_budget_bytes bounds serialized UTF-8 history. It is not an exact
@@ -62,6 +63,21 @@ def build_memory(user_id: str, conversation_id: UUID | str, *,
     recent = messages.recent_completed_messages(
         user_id, conversation.id, limit=limit, before_sequence=before_sequence,
     )
+
+    if research_run_id is not None:
+        # THe usual window remains the upper bound. Only completed Q&A pairs
+        # explicitly tied to the selected run may enter the scoped prompt
+
+        def matches(message):
+            return (message.metadata.get("mode") == "qa"
+                and message.metadata.get("research_run_id") == str(research_run_id))
+        
+        scoped = [message for message in recent if matches(message)]
+        user_requests = {m.request_id for m in scoped if m.role.value == "user"}
+        assistant_requests = {m.request_id for m in scoped if m.role.value == "assistant"}
+        paired = user_requests & assistant_requests
+        recent = [message for message in scoped if message.request_id in paired]
+        
     selected: list[dict] = []
     truncated = False
 
