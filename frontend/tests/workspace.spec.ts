@@ -58,7 +58,7 @@ async function mockBackend(page:Page){
 }
 async function connect(page:Page){
  await page.goto('/?autostart=1');await page.getByLabel('API access token').fill('test-fixture');await page.getByRole('button',{name:'Connect',exact:true}).click();
- await expect(page.getByText('Database: ok · turso')).toBeVisible();
+  await expect(page.getByText('All systems operational')).toBeVisible();
 }
 async function newResearch(page:Page){
  await page.getByRole('button',{name:'New conversation',exact:true}).click();
@@ -75,9 +75,12 @@ test('wire CRUD, memory, real saved report, artifacts, scoped SSE and batch, exp
  await newResearch(page);
  expect(f.seen[0]).toMatchObject({mode:'research',research_run_id:null,content:'Research topic'});
  expect(f.runs).toHaveLength(1);
- await page.getByRole('button',{name:'Rename',exact:true}).click({trial:true});
- page.once('dialog',d=>d.accept('Renamed thread'));await page.getByRole('button',{name:'Rename',exact:true}).click();
- await expect(page.getByRole('button',{name:'Renamed thread',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Rename',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Rename conversation'})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'Rename conversation'}).getByRole('textbox')).toHaveValue('New conversation');
+  await page.getByRole('dialog',{name:'Rename conversation'}).getByRole('textbox').fill('Renamed thread');
+  await page.getByRole('dialog',{name:'Rename conversation'}).getByRole('button',{name:'Save',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Renamed thread',exact:true})).toBeVisible();
  await page.getByLabel('Enable memory').click();await expect(page.getByLabel('Enable memory')).not.toBeChecked();await expect.poll(()=>f.conversations[0].memory_enabled).toBe(false);
  await page.getByLabel('Message window').fill('12');await page.getByLabel('Message window').press('Tab');await expect.poll(()=>f.conversations[0].memory_window).toBe(12);
  await page.getByRole('button',{name:'Knowledge Base',exact:true}).click();
@@ -103,8 +106,10 @@ test('wire CRUD, memory, real saved report, artifacts, scoped SSE and batch, exp
  await page.getByRole('button',{name:'Archive',exact:true}).click();await expect(page.getByRole('button',{name:'Restore',exact:true})).toBeVisible();await page.getByRole('button',{name:'Restore',exact:true}).click();
  await expect(page.getByLabel('Your question')).toBeEnabled();
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear history'}).click();await expect(page.getByText('Ask a research question to generate your first report.')).toBeVisible();expect(f.runs).toHaveLength(0);
- page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Delete',exact:true}).click();
- await expect(page.getByText('No saved conversations.')).toBeVisible();expect(f.conversations).toHaveLength(0);
+  await page.getByRole('button',{name:'Delete',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Delete conversation?'})).toBeVisible();
+  await page.getByRole('dialog',{name:'Delete conversation?'}).getByRole('button',{name:'Delete',exact:true}).click();
+  await expect(page.getByText('No saved conversations.')).toBeVisible();expect(f.conversations).toHaveLength(0);
 });
 test('stream error shows persisted failed partial, no fabricated report; auth failure removes workspace',async({page})=>{
  const f=await mockBackend(page);await connect(page);await newResearch(page);f.fail();

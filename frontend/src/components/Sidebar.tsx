@@ -4,13 +4,13 @@ import { BrandLogo } from './BrandLogo';
 import { AppearanceSwitcher } from './AppearanceSwitcher';
 import type { Conversation, MemoryUpdate, ViewId } from '../types/backend';
 import type { Appearance } from '../utils/theme';
-import { action, field, secondary } from './WorkspaceUi';
+import { action, field, secondary, Skeleton } from './WorkspaceUi';
 
 interface Props {
   activeView: ViewId; onSelectView: (v: ViewId) => void; conversations: Conversation[];
   current: Conversation | null; disabled: boolean; onSelect: (id: string) => void;
   onNew: (title: string) => void; onMemory: (patch: MemoryUpdate) => void; onRefresh: () => void;
-  mobileOpen: boolean; onCloseMobile: () => void; isIntroDocking: boolean; appearance: Appearance; onChangeAppearance: (a:Appearance)=>void;
+  mobileOpen: boolean; onCloseMobile: () => void; isIntroDocking: boolean; appearance: Appearance; onChangeAppearance: (a:Appearance)=>void; loading: boolean;
 }
 const NAV = [{id:'dashboard',label:'Dashboard',icon:LayoutGrid},{id:'knowledge',label:'Knowledge Base',icon:Database},
   {id:'chat',label:'Research Chat',icon:MessageSquare},{id:'inspector',label:'Evidence Inspector',icon:FileSearch},
@@ -45,7 +45,7 @@ export function Sidebar(p: Props) {
                   else e.target.value=String(c.memory_window??'');
                 }}/></label>
             <p className="text-[var(--ci-foreground-muted)]">Scope: {c.memory_scope}. Saved history is managed by the backend.</p>
-          </div>:<p className="text-xs text-[var(--ci-foreground-muted-soft)]">Select a conversation.</p>}
+          </div>:p.loading?<div className="space-y-2" aria-busy="true"><Skeleton className="h-5 w-full"/><Skeleton className="h-5 w-3/4"/></div>:<p className="text-xs text-[var(--ci-foreground-muted-soft)]">Select a conversation.</p>}
         </section>
         <section className="space-y-2">
           <div className="flex items-center justify-between"><h2 className="text-xs font-semibold text-[var(--ci-foreground-muted)]">Conversations</h2><button aria-label="Refresh history" onClick={p.onRefresh} disabled={p.disabled} className="text-accent disabled:opacity-40"><RefreshCw size={15}/></button></div>
@@ -54,7 +54,8 @@ export function Sidebar(p: Props) {
           <label className="flex items-center gap-2 text-xs text-[var(--ci-foreground-muted)]"><Archive size={13}/><input type="checkbox" checked={showArchived} onChange={e=>setShowArchived(e.target.checked)}/> Show archived</label>
           {p.conversations.filter(x=>x.is_archived===showArchived && x.title.toLowerCase().includes(search.toLowerCase())).map(x=>
             <button key={x.id} disabled={p.disabled} onClick={()=>{p.onSelect(x.id);p.onCloseMobile()}} className={secondary+' w-full truncate text-left '+(c?.id===x.id?'ring-1 ring-accent/50':'')}>{x.title}</button>)}
-          {!p.conversations.length&&<p className="text-xs text-[var(--ci-foreground-muted-soft)]">No saved conversations.</p>}
+          {p.loading&&<div className="space-y-2" aria-busy="true"><Skeleton className="h-9 w-full"/><Skeleton className="h-9 w-full"/></div>}
+          {!p.loading&&!p.conversations.length&&<p className="text-xs text-[var(--ci-foreground-muted-soft)]">No saved conversations.</p>}
         </section>
       </div>
       <div className="border-t border-line p-4"><AppearanceSwitcher appearance={p.appearance} onChange={p.onChangeAppearance}/></div>

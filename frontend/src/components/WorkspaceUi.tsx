@@ -73,4 +73,7 @@ export function CriticScore({ content }: { content: string | null }) {
 export function Markdown({ content }: {content: string}) {
   return <div className="research-prose break-words text-sm leading-relaxed"><ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={['img']} components={{a:({node,...props})=><a {...props} target="_blank" rel="noopener noreferrer"/>}}>{content}</ReactMarkdown></div>;
 }
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <div aria-hidden="true" className={'animate-pulse rounded-md bg-[var(--ci-line-strong)] ' + className}/>;
+}
 export function When({ iso }: {iso: string | null}) { return <>{iso ? new Date(iso).toLocaleString() : 'Not available'}</>; }

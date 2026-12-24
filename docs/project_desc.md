@@ -4,6 +4,7 @@ Deep Weaver is a Multi-Agent Research Assistant, a fully autonomoous AI system t
 
 Instead of a single AI answering your questions from memory, we are deploying a team of specialized intelligent agents that collaborate together to produce a professional research report on any topic you give them.
 
+
 ### Agents Description
 
 - The Search Agent - It goes out on the live internet and finds the most relevant and recent sources.

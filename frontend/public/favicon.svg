@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="ci-hex-stroke" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="55%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="ci-hex-fill" x1="20" y1="2" x2="20" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#101e36"/>
+      <stop offset="100%" stop-color="#060d1b"/>
+    </linearGradient>
+  </defs>
+  <path d="M20 2.5L35.2 11.25V28.75L20 37.5L4.8 28.75V11.25L20 2.5Z" fill="url(#ci-hex-fill)" stroke="url(#ci-hex-stroke)" stroke-width="1.6"/>
+  <path d="M11 12.5L17.2 17.5" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M29 12.5L22.8 17.5" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M11 27.5L17.2 22.5" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M29 27.5L22.8 22.5" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="10.5" cy="12" r="2" fill="#00e5ff"/>
+  <circle cx="29.5" cy="12" r="2" fill="#38bdf8"/>
+  <circle cx="10.5" cy="28" r="2" fill="#3b82f6"/>
+  <circle cx="29.5" cy="28" r="2" fill="#3b82f6"/>
+  <path d="M20 14.5L25.2 20L20 25.5L14.8 20L20 14.5Z" fill="#050911" stroke="#00e5ff" stroke-width="1.75"/>
+  <circle cx="20" cy="20" r="2.2" fill="#00e5ff"/>
+</svg>

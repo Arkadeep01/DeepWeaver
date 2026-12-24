@@ -173,6 +173,36 @@
   --ci-score-great-text: #15803D;
 }
 
+/* Semantic system-health colors - independent of navbar accent theme, adapt to light/dark appearance */
+[data-appearance="dark"] {
+  --ci-accent-strong: var(--ci-accent);
+  --ci-health-healthy: #34d399;
+  --ci-health-degraded: #fbbf24;
+  --ci-health-unavailable: #f87171;
+  --ci-health-unknown: #94a3b8;
+}
+
+[data-appearance="light"] {
+  --ci-accent-strong: var(--ci-primary-soft);
+  --ci-health-healthy: #047857;
+  --ci-health-degraded: #a16207;
+  --ci-health-unavailable: #b91c1c;
+  --ci-health-unknown: #64748b;
+}
+
+[data-appearance="light"][data-theme="yellow"] {
+  --ci-accent-strong: #a16207;
+}
+
+.hero-surface {
+  background-image: radial-gradient(ellipse 55% 85% at 88% 28%, color-mix(in srgb, var(--ci-accent) 11%, transparent), transparent 72%);
+}
+
+.metric-value-box {
+  background-color: color-mix(in srgb, var(--ci-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ci-accent) 30%, transparent);
+}
+
 @theme inline {
   --font-display: "Outfit", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -191,6 +221,7 @@
   --color-accent: var(--ci-accent);
   --color-accent-soft: var(--ci-accent-soft);
   --color-accent-muted: var(--ci-accent-muted);
+  --color-accent-strong: var(--ci-accent-strong);
   --color-line: var(--ci-line);
   --color-line-strong: var(--ci-line-strong);
   --color-bubble: var(--ci-bubble-bg);
@@ -202,6 +233,10 @@
   --color-score-good-text: var(--ci-score-good-text);
   --color-score-great: var(--ci-score-great);
   --color-score-great-text: var(--ci-score-great-text);
+  --color-health-healthy: var(--ci-health-healthy);
+  --color-health-degraded: var(--ci-health-degraded);
+  --color-health-unavailable: var(--ci-health-unavailable);
+  --color-health-unknown: var(--ci-health-unknown);
 }
 
 @layer base {
@@ -426,11 +461,40 @@
   color: var(--ci-quote-text);
 }
 
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes modal-panel-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+
+.modal-backdrop-in { animation: modal-backdrop-in 160ms ease-out both; }
+.modal-backdrop-out { animation: modal-backdrop-out 130ms ease-in both; }
+.modal-panel-in { animation: modal-panel-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.modal-panel-out { animation: modal-panel-out 130ms ease-in both; }
+
 @media (prefers-reduced-motion: reduce) {
   .intro-fragment,
   .intro-mark,
   .intro-sweep,
-  .progress-shimmer::after {
+  .progress-shimmer::after,
+  .modal-backdrop-in,
+  .modal-backdrop-out,
+  .modal-panel-in,
+  .modal-panel-out {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

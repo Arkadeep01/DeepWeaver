@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Loader2, Send, Trash2, Zap } from 'lucide-react';
 import type { Thread, ExportFormat } from '../types/backend';
-import { action, secondary, field, panel, Empty, SectionTitle, Markdown, Status, When } from './WorkspaceUi';
+import { action, secondary, field, panel, Empty, SectionTitle, Markdown, Status, When, Skeleton } from './WorkspaceUi';
 interface Props {
   thread:Thread|null; reportId:string|null; onChangeScope:(id:string|null)=>void; busy:boolean; running:boolean;
   pending:boolean; preview:string; onSend:(content:string,stream:boolean)=>void; onClear:()=>void;
@@ -20,7 +20,7 @@ export function ResearchChatView(p:Props){
   const submit=()=>{const content=draft.trim();if(!content||locked||!thread)return;p.onSend(content,stream);setDraft('');};
   return <div className="space-y-5">
     <SectionTitle title="Research chat">{thread?.conversation.title??'Create or select a conversation to start.'}</SectionTitle>
-    {!thread?<Empty>Use New conversation in the sidebar to begin.</Empty>:<>
+    {!thread?(p.busy?<div className={panel+' space-y-3'} aria-busy="true"><Skeleton className="h-5 w-48"/><Skeleton className="h-12 w-full"/><Skeleton className="h-24 w-full"/></div>:<Empty>Use New conversation in the sidebar to begin.</Empty>):<>
       <div className={panel+' flex flex-wrap gap-3 items-end'}>
         <label className="flex-1 min-w-[200px] text-xs text-[var(--ci-foreground-muted)]">Research mode<select aria-label="Research mode" className={field+' block w-full mt-1'} disabled={locked} value={scope?.id??''} onChange={e=>p.onChangeScope(e.target.value||null)}>
           <option value="">Full research (batch)</option>{thread.runs.filter(r=>r.status==='completed'&&r.report?.trim()).map(r=><option key={r.id} value={r.id}>Q&A · {r.topic}</option>)}</select></label>
