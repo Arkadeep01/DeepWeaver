@@ -1,4 +1,4 @@
-"""DeepWeaver FastAPI entry point for local, single-user development."""
+"""DeepWeaver FastAPI entry point."""
 
 import os
 from contextlib import asynccontextmanager
@@ -13,6 +13,8 @@ from backend.security.auth import build_auth
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 from backend.database.connection import get_connection
+from backend.database.schema import initialize_schema
+from backend.routes.auth import router as auth_router
 from backend.routes.conversations import build_conversations_router
 from backend.routes.messages import build_messages_router
 from backend.services.qa_adapter import answer_scoped_question, stream_scoped_question
@@ -24,6 +26,7 @@ def create_app(*, answerer=None, stream_answerer=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         validate_startup()
+        initialize_schema()
         yield
 
     app = FastAPI(
@@ -47,6 +50,7 @@ def create_app(*, answerer=None, stream_answerer=None) -> FastAPI:
 
     # Omit pipeline/resolver arguments: the existing service defaults invoke
     # backend.src.pipeline.run_research_pipeline and the configured Gemini model.
+    app.include_router(auth_router)
     app.include_router(build_conversations_router(get_current_user_id))
     app.include_router(
         build_messages_router(get_current_user_id, answerer=answerer, stream_answerer=stream_answerer)
@@ -91,5 +95,4 @@ app = create_app(answerer=answer_scoped_question, stream_answerer=stream_scoped_
 if __name__ == "__main__":
     import uvicorn
 
-    # Development server: do not expose the single-user token setup publicly.
     uvicorn.run(app, host="127.0.0.1", port=8000)

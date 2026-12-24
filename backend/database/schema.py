@@ -67,6 +67,17 @@ SCHEMA = (
     )
     """,
     """
+    CREATE TABLE IF NOT EXISTS api_tokens (
+        id TEXT PRIMARY KEY NOT NULL,
+        owner_id TEXT NOT NULL UNIQUE,
+        token_hash TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL,
+        last_used_at TEXT,
+        is_active INTEGER NOT NULL DEFAULT 1
+            CHECK (is_active IN (0, 1))
+    )
+    """,
+    """
     CREATE INDEX IF NOT EXISTS idx_conversations_owner_activity
     ON conversations(user_id, is_archived, updated_at DESC, id)
     """,
@@ -74,9 +85,13 @@ SCHEMA = (
     CREATE INDEX IF NOT EXISTS idx_research_runs_message
     ON research_runs(message_id, created_at DESC)
     """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_api_tokens_hash_active
+    ON api_tokens(token_hash, is_active)
+    """,
 )
 
-EXPECTED_TABLES = {"conversations", "messages", "research_runs"}
+EXPECTED_TABLES = {"conversations", "messages", "research_runs", "api_tokens"}
 
 
 def initialize_schema():

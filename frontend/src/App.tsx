@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Menu, RefreshCw, LogOut, Loader2 } from 'lucide-react';
+import { Menu, RefreshCw, LogOut, Loader2, Copy, Download, Eye, EyeOff } from 'lucide-react';
 import { BrandLogo } from './components/BrandLogo';
 import { IntroOverlay } from './components/IntroOverlay';
 import { Sidebar } from './components/Sidebar';
@@ -97,15 +97,61 @@ function Workspace({api,theme,onChangeTheme,appearance,onChangeAppearance,onDisc
 
 function Connect({onConnect,reason}:{onConnect:(token:string)=>void;reason:string}){
   const [token,setToken]=useState('');
+  const [mode,setMode]=useState<'existing'|'new'>('existing');
+  const [generated,setGenerated]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [copied,setCopied]=useState(false);
+  const [revealed,setRevealed]=useState(false);
+  const [ack,setAck]=useState(false);
+  const copy=async()=>{if(!generated)return;try{await navigator.clipboard.writeText(generated);setCopied(true);setTimeout(()=>setCopied(false),1200);}catch{setError('Could not copy token. Copy it manually.');}};
+  const download=()=>{if(!generated)return;const a=document.createElement('a');const url=URL.createObjectURL(new Blob([generated+'\n'],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='deepweaver-access-token.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  const generate=async()=>{
+    if(busy||generated)return; setBusy(true); setError(''); setCopied(false);
+    try{
+      const res=await new DeepWeaverApi('').generateToken();
+      if(!res?.access_token) throw new Error('Token generation failed.');
+      setGenerated(res.access_token); setRevealed(false); setAck(false);
+    }catch(e){ setError(e instanceof Error?e.message:'Token generation failed.'); }
+    finally{ setBusy(false); }
+  };
   return <div className="min-h-screen bg-canvas cobalt-grid-surface flex items-center justify-center p-6 text-[var(--ci-foreground)]">
-    <form className={panel+' max-w-md w-full space-y-5'} onSubmit={e=>{e.preventDefault();if(token.trim()){onConnect(token.trim());setToken('');}}}>
-      <BrandLogo size="sm"/><h1 className="font-display text-xl font-semibold">Connect to DeepWeaver</h1>
-      <p className="text-sm text-[var(--ci-foreground-muted)]">For local development, enter the configured DeepWeaver API bearer token. For an authorized JWT environment, use a short-lived access token. Never enter a Gemini or Turso key.</p>
+    <div className={panel+' max-w-xl w-full space-y-5'}>
+      <BrandLogo size="sm"/><h1 className="font-display text-xl font-semibold">Access DeepWeaver</h1>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" className={mode==='existing'?action:secondary} onClick={()=>setMode('existing')}>Existing User</button>
+        <button type="button" className={mode==='new'?action:secondary} onClick={()=>setMode('new')}>New User</button>
+      </div>
       {reason&&<p role="alert" className="text-sm text-red-300">{reason}</p>}
-      <label className="block text-xs">API access token<input type="password" required autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} className={field+' mt-2 w-full'}/></label>
-      <p className="text-xs text-[var(--ci-foreground-muted)]">The token is held in memory only; reconnect after reload.</p>
-      <button type="submit" className={action+' w-full'}>Connect</button>
-    </form>
+      {error&&<p role="alert" className="text-sm text-red-300">{error}</p>}
+      {mode==='existing'?<form className="space-y-4" onSubmit={e=>{e.preventDefault();if(token.trim()){onConnect(token.trim());setToken('');}}}>
+        <p className="text-sm text-[var(--ci-foreground-muted)]">Enter your previously generated bearer token to access your existing research workspace.</p>
+        <label className="block text-xs">API access token<input type="password" required autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} className={field+' mt-2 w-full'}/></label>
+        <p className="text-xs text-[var(--ci-foreground-muted)]">The token is held in memory only; reconnect after reload.</p>
+        <button type="submit" className={action+' w-full'}>Access Workspace</button>
+      </form>:<div className="space-y-4">
+        <p className="text-sm text-[var(--ci-foreground-muted)]">Generate a unique token to create a personal research workspace. No email, password, or registration is required.</p>
+        {!generated?<button type="button" className={action+' w-full'} disabled={busy} onClick={()=>void generate()}>{busy?<span className="inline-flex items-center gap-2"><Loader2 size={14} className="animate-spin"/>Generating...</span>:'Generate My Access Token'}</button>
+        :<div className="space-y-4">
+          <div className="rounded-lg border border-line bg-canvas p-4 space-y-3">
+            <p className="text-sm font-medium text-emerald-300">Your Access Token Is Ready</p>
+            <label className="block text-xs">Your access token
+              <div className="mt-2 flex gap-2">
+                <input readOnly autoComplete="off" value={revealed?generated:'•'.repeat(Math.min(generated.length,32))} className={field+' w-full font-mono text-xs'}/>
+                <button type="button" className={secondary} aria-label={revealed?'Hide token':'Show token'} onClick={()=>setRevealed(v=>!v)}>{revealed?<EyeOff size={14}/>:<Eye size={14}/>}</button>
+              </div>
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={secondary+' flex items-center gap-1'} onClick={()=>void copy()}><Copy size={14}/>{copied?'Copied':'Copy Token'}</button>
+              <button type="button" className={secondary+' flex items-center gap-1'} onClick={download}><Download size={14}/>Download Access Token</button>
+            </div>
+          </div>
+          <p role="alert" className="text-xs text-amber-300">Your access token is the only credential required to access your research workspace. Save it somewhere secure. If you lose this token, your workspace cannot be recovered. Anyone with this token can access your workspace.</p>
+          <label className="flex items-start gap-2 text-xs text-[var(--ci-foreground-muted)]"><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)} className="mt-0.5"/> <span>I have saved this access token in a secure place.</span></label>
+          <button type="button" className={action+' w-full'} disabled={!ack} onClick={()=>onConnect(generated)}>Continue to Workspace</button>
+        </div>}
+      </div>}
+    </div>
   </div>;
 }
 export default function App(){

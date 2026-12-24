@@ -13,6 +13,7 @@ from backend.schemas.conversation import (
     ConversationCreate, ConversationUpdate, MemorySettingsUpdate,
 )
 from backend.schemas.message import MessageCreate, MessageResponse
+from backend.security.limits import acquire_research_slot, enforce_user_research_limit, release_research_slot
 
 from .memory_service import MemoryContext, build_memory
 from .context_adapter import resolve_query
@@ -184,7 +185,12 @@ def submit_message(
                 )
                 return TurnResult(user_message, assistant, True)
 
-            run = run_research(user_id, assistant.id, resolved.query, pipeline=pipeline)
+            enforce_user_research_limit(user_id)
+            acquire_research_slot()
+            try:
+                run = run_research(user_id, assistant.id, resolved.query, pipeline=pipeline)
+            finally:
+                release_research_slot()
             return TurnResult(user_message, messages.get_message(user_id, assistant.id), True, run)
 
         assistant = _answer(

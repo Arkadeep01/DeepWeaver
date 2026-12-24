@@ -1,4 +1,4 @@
-"""Explicit local development or external JWT access-token authentication."""
+"""Explicit local development, bearer-token, or external JWT access-token authentication."""
 import hashlib
 import os
 import secrets
@@ -21,13 +21,13 @@ def _unauthorized():
 
 
 def build_auth():
-    """Return dependency and startup validator; no JWT library needed in local mode."""
+    """Return dependency and startup validator for static, DB-backed, or JWT bearer auth."""
     mode = os.getenv("DEEPWEAVER_AUTH_MODE", "local").strip().lower()
     environment = os.getenv("DEEPWEAVER_ENV", "development").strip().lower()
-    if mode not in {"local", "jwt"}:
-        raise RuntimeError("DEEPWEAVER_AUTH_MODE must be local or jwt")
-    if environment == "production" and mode != "jwt":
-        raise RuntimeError("Production requires JWT authentication")
+    if mode not in {"local", "jwt", "bearer"}:
+        raise RuntimeError("DEEPWEAVER_AUTH_MODE must be local, bearer, or jwt")
+    if environment == "production" and mode not in {"jwt", "bearer"}:
+        raise RuntimeError("Production requires JWT or bearer authentication")
     bearer = HTTPBearer(auto_error=False, scheme_name="DeepWeaverBearer")
     local_token = os.getenv("DEEPWEAVER_API_TOKEN", "")
     local_owner = os.getenv("DEEPWEAVER_OWNER_ID", "local-user").strip()
@@ -43,19 +43,30 @@ def build_auth():
         jwt_client = jwt.PyJWKClient(jwks_url, cache_jwk_set=True, lifespan=300, timeout=5)
 
     def validate_startup():
-        if mode == "local" and (len(local_token) < 32 or not local_owner):
+        if mode == "local" and not (len(local_token) >= 32 and local_owner):
             raise RuntimeError("Configure local API token (32+ characters) and owner")
+        if mode == "bearer" and local_token and (len(local_token) < 32 or not local_owner):
+            raise RuntimeError("Configured static owner token must be 32+ characters with owner")
+
+    def _resolve_db_owner(token: str):
+        from backend.repositories.token_repository import resolve_active_owner
+        return resolve_active_owner(token)
 
     def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
         if credentials is None or credentials.scheme.lower() != "bearer":
             raise _unauthorized()
         token = credentials.credentials
-        if not token or len(token) > 16384:
+        if not token or len(token) > 4096:
             raise _unauthorized()
-        if mode == "local":
-            if not local_token or not secrets.compare_digest(token.encode(), local_token.encode()):
-                raise _unauthorized()
-            return local_owner
+        if mode in {"local", "bearer"}:
+            if local_token and secrets.compare_digest(token.encode(), local_token.encode()):
+                if not local_owner:
+                    raise _unauthorized()
+                return local_owner
+            owner = _resolve_db_owner(token)
+            if owner:
+                return owner
+            raise _unauthorized()
         try:
             header = jwt.get_unverified_header(token)
             if header.get("alg") != "RS256" or not isinstance(header.get("kid"), str) or not header["kid"]:

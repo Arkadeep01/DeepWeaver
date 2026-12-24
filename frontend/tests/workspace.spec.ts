@@ -57,7 +57,7 @@ async function mockBackend(page:Page){
  return {seen,pathCalls,conversations,messages,runs,fail:()=>{failStream=true;}};
 }
 async function connect(page:Page){
- await page.goto('/?autostart=1');await page.getByLabel('API access token').fill('test-fixture');await page.getByRole('button',{name:'Connect',exact:true}).click();
+ await page.goto('/?autostart=1');await page.getByLabel('API access token').fill('test-fixture');await page.getByRole('button',{name:/Access Workspace|Connect/i}).click();
   await expect(page.getByText('All systems operational')).toBeVisible();
 }
 async function newResearch(page:Page){

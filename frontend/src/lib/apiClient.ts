@@ -55,6 +55,9 @@ export class DeepWeaverApi {
   }
   health(signal?: AbortSignal) { return this.json<{status: string; service: string}>('/api/health', { signal }, false); }
   databaseHealth(signal?: AbortSignal) { return this.json<{status: string; database: string}>('/api/health/db', { signal }); }
+  generateToken(signal?: AbortSignal) {
+    return this.json<{owner_id: string; access_token: string; token_type: string}>('/api/auth/generate-token', { method: 'POST', signal }, false);
+  }
   list(archived: boolean, signal?: AbortSignal) {
     return collectPages<Conversation>(offset => this.json('/api/conversations?limit=100&offset=' + offset + '&archived=' + archived, { signal }));
   }
