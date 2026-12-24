@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: deepweaver-backend
+    runtime: python
+    pythonVersion: "3.12"
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHONPATH
+        value: .
+      - key: DEEPWEAVER_ENV
+        value: production
+      - key: DEEPWEAVER_AUTH_MODE
+        value: jwt
+      - key: DEEPWEAVER_JWT_SCOPE
+        value: deepweaver:access
+      - key: DEEPWEAVER_JWT_ISSUER
+        sync: false
+      - key: DEEPWEAVER_JWKS_URL
+        sync: false
+      - key: DEEPWEAVER_JWT_AUDIENCE
+        sync: false
+      - key: DEEPWEAVER_CORS_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
