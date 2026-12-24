@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm --prefix install",
-  "buildCommand": "npm --prefix run build",
+  "installCommand": "npm install",
+  "buildCommand": "npm --prefi  x run build",
   "outputDirectory": "dist",
   "routes": [
     {
