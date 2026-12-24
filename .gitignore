@@ -222,3 +222,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Track DeepWeaver frontend API clients
+!/frontend/src/lib/
+!/frontend/src/lib/*.ts
