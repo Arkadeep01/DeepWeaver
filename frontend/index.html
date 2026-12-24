@@ -24,6 +24,17 @@
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'blue');
         }
+        try {
+          var a = localStorage.getItem('cobalt_index_appearance_v1');
+          var aValid = a === 'light' || a === 'dark' || a === 'system';
+          var appearance = aValid ? a : 'dark';
+          if (appearance === 'system') {
+            appearance = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-appearance', appearance);
+        } catch (e) {
+          document.documentElement.setAttribute('data-appearance', 'dark');
+        }
       })();
     </script>
   </head>

@@ -9,8 +9,9 @@ import { ResearchChatView } from './components/ResearchChatView';
 import { ChunkInspectorView } from './components/ChunkInspectorView';
 import { RetrievalLogsView } from './components/RetrievalLogsView';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
+import { AppearanceSwitcher } from './components/AppearanceSwitcher';
 import { action, secondary, field, panel } from './components/WorkspaceUi';
-import { resolveThemeId, THEME_STORAGE_KEY, type ThemeId } from './utils/theme';
+import { resolveThemeId, resolveAppearance, resolvedAppearance, DEFAULT_APPEARANCE, THEME_STORAGE_KEY, APPEARANCE_STORAGE_KEY, type ThemeId, type Appearance } from './utils/theme';
 import { DeepWeaverApi } from './lib/apiClient';
 import { useWorkspace } from './hooks/useWorkspace';
 import type { ViewId } from './types/backend';
@@ -22,7 +23,7 @@ class WorkspaceErrorBoundary extends Component<{children:ReactNode},{failed:bool
 }
 const title: Record<ViewId,string> = {dashboard:'Dashboard',knowledge:'Knowledge Base',chat:'Research Chat',inspector:'Evidence Inspector',logs:'Research Runs'};
 
-function Workspace({api,theme,onChangeTheme,onDisconnect}:{api:DeepWeaverApi;theme:ThemeId;onChangeTheme:(t:ThemeId)=>void;onDisconnect:(reason?:string)=>void}){
+function Workspace({api,theme,onChangeTheme,appearance,onChangeAppearance,onDisconnect}:{api:DeepWeaverApi;theme:ThemeId;onChangeTheme:(t:ThemeId)=>void;appearance:Appearance;onChangeAppearance:(a:Appearance)=>void;onDisconnect:(reason?:string)=>void}){
   const w=useWorkspace(api,()=>onDisconnect('Authentication expired or access was denied. Reconnect.'));
   const [view,setView]=useState<ViewId>('dashboard');
   const [mobile,setMobile]=useState(false);
@@ -35,18 +36,18 @@ function Workspace({api,theme,onChangeTheme,onDisconnect}:{api:DeepWeaverApi;the
   const disabled=w.busy||w.running||!!w.pending;
   const inspect=(id:string)=>{if(c){setInspector({thread:c.id,run:id});setView('inspector');}};
   const ask=(id:string)=>{if(c&&!disabled&&!c.is_archived){setScope({thread:c.id,report:id});setView('chat');}};
-  return <div className="min-h-screen bg-canvas cobalt-grid-surface text-[#F0F6FC] flex">
+  return <div className="min-h-screen bg-canvas cobalt-grid-surface text-[var(--ci-foreground)] flex">
     {intro&&<IntroOverlay onComplete={()=>setIntro(false)}/>}
     <Sidebar activeView={view} onSelectView={setView} conversations={w.conversations} current={c} disabled={disabled}
       onSelect={id=>{setScope(null);setInspector(null);setView('chat');void w.select(id);}}
       onNew={name=>{setScope(null);setInspector(null);setView('chat');void w.create(name);}}
       onMemory={patch=>{if(c)void w.memory(c.id,patch);}} onRefresh={()=>void w.refresh()}
-      mobileOpen={mobile} onCloseMobile={()=>setMobile(false)} isIntroDocking={intro} theme={theme} onChangeTheme={onChangeTheme}/>
+      mobileOpen={mobile} onCloseMobile={()=>setMobile(false)} isIntroDocking={intro} appearance={appearance} onChangeAppearance={onChangeAppearance}/>
     <div className="flex min-w-0 flex-1 flex-col">
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-line bg-canvas/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
         <div className="flex items-center gap-3 min-w-0">
           <button type="button" onClick={()=>setMobile(true)} aria-label="Open navigation menu" className="rounded-lg border border-line p-2 lg:hidden"><Menu size={20}/></button>
-          <div className="lg:hidden"><BrandLogo size="sm"/></div><div className="hidden lg:flex gap-2 text-sm"><span className="text-[#64748B]">Workspace /</span><span>{title[view]}</span></div>
+          <div className="lg:hidden"><BrandLogo size="sm"/></div><div className="hidden lg:flex gap-2 text-sm"><span className="text-[var(--ci-foreground-muted)]">Workspace /</span><span>{title[view]}</span></div>
         </div>
         <div className="flex items-center gap-2 shrink-0"><div className="hidden sm:block"><ThemeSwitcher theme={theme} onChange={onChangeTheme}/></div>
           <button className={secondary} disabled={w.busy} onClick={()=>void w.refresh()} aria-label="Refresh workspace"><RefreshCw size={15}/></button>
@@ -57,7 +58,7 @@ function Workspace({api,theme,onChangeTheme,onDisconnect}:{api:DeepWeaverApi;the
         {w.error&&<div role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-panel p-4 text-sm text-red-300">{w.error}</div>}
         {(w.busy&&!c)&&<p role="status" className="mb-4 text-sm text-accent">Loading backend workspace…</p>}
         {c&&<div className="mb-5 rounded-xl border border-line bg-panel p-3 flex flex-wrap gap-2 items-center">
-          <span className="text-xs text-[#94A3B8] break-all flex-1">Selected: {c.title}{c.is_archived?' (archived)':''}</span>
+          <span className="text-xs text-[var(--ci-foreground-muted)] break-all flex-1">Selected: {c.title}{c.is_archived?' (archived)':''}</span>
           <button className={secondary} disabled={disabled} onClick={()=>{const next=window.prompt('Conversation title',c.title)?.trim();if(next&&next.length<=200&&next!==c.title)void w.change(c.id,{title:next});}}>Rename</button>
           <button className={secondary} disabled={disabled} onClick={()=>void w.change(c.id,{is_archived:!c.is_archived})}>{c.is_archived?'Restore':'Archive'}</button>
           <button className={secondary} disabled={disabled} onClick={()=>{if(window.confirm('Permanently delete this conversation and all its saved results?')){setScope(null);setInspector(null);void w.remove(c.id);}}}>Delete</button>
@@ -78,13 +79,13 @@ function Workspace({api,theme,onChangeTheme,onDisconnect}:{api:DeepWeaverApi;the
 
 function Connect({onConnect,reason}:{onConnect:(token:string)=>void;reason:string}){
   const [token,setToken]=useState('');
-  return <div className="min-h-screen bg-canvas cobalt-grid-surface flex items-center justify-center p-6 text-[#F0F6FC]">
+  return <div className="min-h-screen bg-canvas cobalt-grid-surface flex items-center justify-center p-6 text-[var(--ci-foreground)]">
     <form className={panel+' max-w-md w-full space-y-5'} onSubmit={e=>{e.preventDefault();if(token.trim()){onConnect(token.trim());setToken('');}}}>
       <BrandLogo size="sm"/><h1 className="font-display text-xl font-semibold">Connect to DeepWeaver</h1>
-      <p className="text-sm text-[#94A3B8]">For local development, enter the configured DeepWeaver API bearer token. For an authorized JWT environment, use a short-lived access token. Never enter a Gemini or Turso key.</p>
+      <p className="text-sm text-[var(--ci-foreground-muted)]">For local development, enter the configured DeepWeaver API bearer token. For an authorized JWT environment, use a short-lived access token. Never enter a Gemini or Turso key.</p>
       {reason&&<p role="alert" className="text-sm text-red-300">{reason}</p>}
       <label className="block text-xs">API access token<input type="password" required autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} className={field+' mt-2 w-full'}/></label>
-      <p className="text-xs text-[#94A3B8]">The token is held in memory only; reconnect after reload.</p>
+      <p className="text-xs text-[var(--ci-foreground-muted)]">The token is held in memory only; reconnect after reload.</p>
       <button type="submit" className={action+' w-full'}>Connect</button>
     </form>
   </div>;
@@ -93,8 +94,20 @@ export default function App(){
   const [token,setToken]=useState('');
   const [reason,setReason]=useState('');
   const [theme,setTheme]=useState<ThemeId>(()=>{try{return resolveThemeId(localStorage.getItem(THEME_STORAGE_KEY));}catch{return 'blue';}});
+  const [appearance,setAppearance]=useState<Appearance>(()=>{try{return resolveAppearance(localStorage.getItem(APPEARANCE_STORAGE_KEY));}catch{return DEFAULT_APPEARANCE;}});
   const api=useMemo(()=>new DeepWeaverApi(token),[token]);
-  useEffect(()=>{document.documentElement.setAttribute('data-theme',theme);try{localStorage.setItem(THEME_STORAGE_KEY,theme);}catch{}},[theme]);
-  return <WorkspaceErrorBoundary>{token?<Workspace api={api} theme={theme} onChangeTheme={setTheme} onDisconnect={why=>{setToken('');setReason(why??'');}}/>:
+  useEffect(()=>{
+    document.documentElement.setAttribute('data-theme',theme);
+    document.documentElement.setAttribute('data-appearance',resolvedAppearance(appearance));
+    try{localStorage.setItem(THEME_STORAGE_KEY,theme);}catch{}
+    try{localStorage.setItem(APPEARANCE_STORAGE_KEY,appearance);}catch{}
+    if(appearance === 'system'){
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const handler = ()=>{ document.documentElement.setAttribute('data-appearance', resolvedAppearance(appearance)); };
+      mq.addEventListener('change', handler);
+      return ()=> mq.removeEventListener('change', handler);
+    }
+  },[theme,appearance]);
+  return <WorkspaceErrorBoundary>{token?<Workspace api={api} theme={theme} onChangeTheme={setTheme} appearance={appearance} onChangeAppearance={setAppearance} onDisconnect={why=>{setToken('');setReason(why??'');}}/>:
     <Connect reason={reason} onConnect={value=>{setReason('');setToken(value);}}/>}</WorkspaceErrorBoundary>;
 }

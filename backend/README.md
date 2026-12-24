@@ -14,7 +14,7 @@ the bearer token. Use a dedicated development Turso database, not production.
 ```powershell
 # Terminal 1, from the project root:
 .\multi-agent-venv\Scripts\Activate.ps1
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8010
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
 ```powershell

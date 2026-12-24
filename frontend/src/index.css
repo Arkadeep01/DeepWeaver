@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 /* Semantic dark theme tokens (default: Blue & Black) */
-:root,
 [data-theme="blue"] {
   --ci-canvas: #050911;
   --ci-canvas-deep: #070c17;
@@ -114,6 +113,66 @@
   --ci-bubble-bg: rgba(161, 98, 7, 0.38);
 }
 
+/* Appearance-based surface & foreground overrides (light mode overrides dark theme surfaces) */
+[data-appearance="dark"] {
+  --ci-foreground: #f0f6fc;
+  --ci-foreground-muted: #94a3b8;
+  --ci-foreground-muted-soft: #64748b;
+  --ci-foreground-subtle: #cbd5e1;
+  --ci-foreground-secondary: #e2e8f0;
+  --ci-inset-shadow: rgba(255, 255, 255, 0.28);
+}
+
+[data-appearance="light"] {
+  --ci-canvas: #ffffff;
+  --ci-canvas-deep: #f8fafc;
+  --ci-sidebar: #f1f5f9;
+  --ci-panel: #ffffff;
+  --ci-panel-elevated: #ffffff;
+  --ci-input: #ffffff;
+  --ci-line: rgba(0, 0, 0, 0.08);
+  --ci-line-strong: rgba(0, 0, 0, 0.14);
+  --ci-grid-glow: rgba(37, 99, 235, 0.06);
+  --ci-grid-line: rgba(0, 0, 0, 0.06);
+  --ci-scroll: rgba(0, 0, 0, 0.12);
+  --ci-scroll-hover: rgba(0, 0, 0, 0.25);
+  --ci-banner-filter: none;
+  --ci-code-text: #1e293b;
+  --ci-code-bg: rgba(0, 0, 0, 0.04);
+  --ci-quote-bg: rgba(0, 0, 0, 0.04);
+  --ci-quote-text: #475569;
+  --ci-bubble-bg: rgba(37, 99, 235, 0.14);
+  --ci-foreground: #0f172a;
+  --ci-foreground-muted: #64748b;
+  --ci-foreground-muted-soft: #475569;
+  --ci-foreground-subtle: #94a3b8;
+  --ci-foreground-secondary: #374151;
+  --ci-inset-shadow: rgba(0, 0, 0, 0.15);
+}
+
+/* Critic Feedback score colors - independent of navbar accent theme, adapt to light/dark appearance */
+[data-appearance="dark"] {
+  --ci-score-very-low: #EF4444;
+  --ci-score-very-low-text: #EF4444;
+  --ci-score-moderate: #EAB308;
+  --ci-score-moderate-text: #EAB308;
+  --ci-score-good: #0EA5E9;
+  --ci-score-good-text: #0EA5E9;
+  --ci-score-great: #22C55E;
+  --ci-score-great-text: #22C55E;
+}
+
+[data-appearance="light"] {
+  --ci-score-very-low: #EF4444;
+  --ci-score-very-low-text: #B91C1C;
+  --ci-score-moderate: #EAB308;
+  --ci-score-moderate-text: #713F12;
+  --ci-score-good: #0EA5E9;
+  --ci-score-good-text: #0369A1;
+  --ci-score-great: #22C55E;
+  --ci-score-great-text: #15803D;
+}
+
 @theme inline {
   --font-display: "Outfit", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -135,6 +194,14 @@
   --color-line: var(--ci-line);
   --color-line-strong: var(--ci-line-strong);
   --color-bubble: var(--ci-bubble-bg);
+  --color-score-very-low: var(--ci-score-very-low);
+  --color-score-very-low-text: var(--ci-score-very-low-text);
+  --color-score-moderate: var(--ci-score-moderate);
+  --color-score-moderate-text: var(--ci-score-moderate-text);
+  --color-score-good: var(--ci-score-good);
+  --color-score-good-text: var(--ci-score-good-text);
+  --color-score-great: var(--ci-score-great);
+  --color-score-great-text: var(--ci-score-great-text);
 }
 
 @layer base {
@@ -143,7 +210,7 @@
   #root {
     min-height: 100%;
     background-color: var(--ci-canvas);
-    color: #f0f6fc;
+    color: var(--ci-foreground);
     font-family: var(--font-sans);
   }
 
@@ -283,7 +350,7 @@
 .research-prose h2,
 .research-prose h3 {
   font-family: var(--font-display);
-  color: #f0f6fc;
+  color: var(--ci-foreground);
   font-weight: 600;
   margin-top: 1.15em;
   margin-bottom: 0.45em;
@@ -295,13 +362,13 @@
 .research-prose p {
   margin-bottom: 0.7em;
   line-height: 1.65;
-  color: #cbd5e1;
+  color: var(--ci-foreground-subtle);
 }
 .research-prose p:last-child { margin-bottom: 0; }
 .research-prose ul,
 .research-prose ol {
   margin: 0.5em 0 0.8em 1.25em;
-  color: #cbd5e1;
+  color: var(--ci-foreground-subtle);
 }
 .research-prose ul { list-style: disc; }
 .research-prose ol { list-style: decimal; }
@@ -309,7 +376,7 @@
   margin-bottom: 0.35em;
   line-height: 1.6;
 }
-.research-prose strong { color: #f0f6fc; font-weight: 600; }
+.research-prose strong { color: var(--ci-foreground); font-weight: 600; }
 .research-prose code {
   font-family: var(--font-mono);
   font-size: 0.85em;
@@ -331,7 +398,7 @@
   background: transparent;
   border: none;
   padding: 0;
-  color: #e2e8f0;
+  color: var(--ci-foreground-secondary);
 }
 .research-prose table {
   width: 100%;
@@ -347,7 +414,7 @@
 }
 .research-prose th {
   background: var(--ci-panel-elevated);
-  color: #f0f6fc;
+  color: var(--ci-foreground);
   font-weight: 600;
 }
 .research-prose blockquote {

@@ -97,13 +97,13 @@ export function IntroOverlay({ onComplete }: IntroOverlayProps) {
           <div className="relative">
             <div className="font-display text-4xl font-semibold tracking-tight leading-none sm:text-5xl">
               <span
-                className="intro-fragment inline-block text-[#F0F6FC]"
+                className="intro-fragment inline-block text-[var(--ci-foreground)]"
                 style={{ '--tx': '-44px', '--ty': '-26px', '--delay': '0ms' } as CSSProperties}
               >
                 De
               </span>
               <span
-                className="intro-fragment inline-block text-[#F0F6FC]"
+                className="intro-fragment inline-block text-[var(--ci-foreground)]"
                 style={{ '--tx': '-22px', '--ty': '30px', '--delay': '110ms' } as CSSProperties}
               >
                 ep
@@ -129,7 +129,7 @@ export function IntroOverlay({ onComplete }: IntroOverlayProps) {
         </div>
 
         <p
-          className="mt-6 text-sm text-[#94A3B8] transition-opacity duration-300"
+          className="mt-6 text-sm text-[var(--ci-foreground-muted)] transition-opacity duration-300"
           style={{
             opacity: phase === 'holding' ? 1 : 0,
           }}
@@ -146,7 +146,7 @@ export function IntroOverlay({ onComplete }: IntroOverlayProps) {
         <button
           type="button"
           onClick={finish}
-          className="rounded-lg border border-line-strong bg-panel/80 px-4 py-2 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-accent/50 hover:text-[#F0F6FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="rounded-lg border border-line-strong bg-panel/80 px-4 py-2 text-xs font-medium text-[var(--ci-foreground-subtle)] transition-colors hover:border-accent/50 hover:text-[var(--ci-foreground)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Skip intro
         </button>

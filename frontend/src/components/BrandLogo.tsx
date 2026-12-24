@@ -67,7 +67,7 @@ export function BrandLogo({ size = 'md', className = '' }: BrandLogoProps) {
     <div className={`inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0 ${className}`}>
       <BrandLogoMark size={iconSize} />
       <span className={`font-display font-semibold leading-none ${textClass}`}>
-        <span className="text-[#F0F6FC]">Deep</span>
+        <span className="text-[var(--ci-foreground)]">Deep</span>
         <span className="text-accent">Weaver</span>
       </span>
     </div>

@@ -24,8 +24,8 @@ export function ThemeSwitcher({ theme, onChange }: ThemeSwitcherProps) {
             title={`${opt.label} theme`}
             className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               active
-                ? 'bg-panel-elevated text-[#F0F6FC] ring-1 ring-inset ring-accent/55'
-                : 'text-[#94A3B8] hover:text-[#F0F6FC] hover:bg-panel/80'
+                ? 'bg-panel-elevated text-[var(--ci-foreground)] ring-1 ring-inset ring-accent/55'
+                : 'text-[var(--ci-foreground-muted)] hover:text-[var(--ci-foreground)] hover:bg-panel/80'
             }`}
           >
             <span
@@ -33,7 +33,7 @@ export function ThemeSwitcher({ theme, onChange }: ThemeSwitcherProps) {
               aria-hidden="true"
               style={{
                 background: `linear-gradient(135deg, ${opt.swatch} 0%, ${opt.accent} 100%)`,
-                boxShadow: active ? `0 0 0 1px rgba(255,255,255,0.28)` : undefined,
+                boxShadow: active ? `0 0 0 1px var(--ci-inset-shadow)` : undefined,
               }}
             />
             <span className="hidden xl:inline">{opt.label}</span>

@@ -22,7 +22,7 @@ export function ResearchChatView(p:Props){
     <SectionTitle title="Research chat">{thread?.conversation.title??'Create or select a conversation to start.'}</SectionTitle>
     {!thread?<Empty>Use New conversation in the sidebar to begin.</Empty>:<>
       <div className={panel+' flex flex-wrap gap-3 items-end'}>
-        <label className="flex-1 min-w-[200px] text-xs text-[#94A3B8]">Research mode<select aria-label="Research mode" className={field+' block w-full mt-1'} disabled={locked} value={scope?.id??''} onChange={e=>p.onChangeScope(e.target.value||null)}>
+        <label className="flex-1 min-w-[200px] text-xs text-[var(--ci-foreground-muted)]">Research mode<select aria-label="Research mode" className={field+' block w-full mt-1'} disabled={locked} value={scope?.id??''} onChange={e=>p.onChangeScope(e.target.value||null)}>
           <option value="">Full research (batch)</option>{thread.runs.filter(r=>r.status==='completed'&&r.report?.trim()).map(r=><option key={r.id} value={r.id}>Q&A · {r.topic}</option>)}</select></label>
         {scope&&<label className="flex items-center gap-2 text-xs"><Zap size={15}/><input type="checkbox" checked={stream} disabled={locked} onChange={e=>setStream(e.target.checked)}/>Stream Q&A</label>}
         <label className="text-xs">Export<select aria-label="Export format" value={format} onChange={e=>setFormat(e.target.value as ExportFormat)} className={field+' block mt-1'}><option value="md">Markdown</option><option value="txt">Text</option><option value="docx">Word</option></select></label>
@@ -30,14 +30,14 @@ export function ResearchChatView(p:Props){
         <button className={secondary+' inline-flex gap-2'} disabled={p.busy} onClick={()=>p.onExport(format,includeRaw)}><Download size={14}/>Export</button>
         <button className={secondary+' inline-flex gap-2'} disabled={locked} onClick={()=>{if(window.confirm('Clear all saved messages and research runs in this conversation?'))p.onClear()}}><Trash2 size={14}/>Clear history</button>
       </div>
-      {thread.conversation.is_archived&&<p className="text-sm text-[#94A3B8]">Archived conversation. Restore it before sending messages.</p>}
+      {thread.conversation.is_archived&&<p className="text-sm text-[var(--ci-foreground-muted)]">Archived conversation. Restore it before sending messages.</p>}
       <div className="space-y-4">
         {!thread.messages.length&&!p.busy&&<Empty>Ask a research question to generate your first report.</Empty>}
         {thread.messages.map(m=>{
           const run=thread.runs.find(r=>r.message_id===m.id);
           const scopedRun=typeof m.metadata.research_run_id==='string'?thread.runs.find(r=>r.id===m.metadata.research_run_id):undefined;
           return <article className={panel+' '+(m.role==='user'?'ml-auto max-w-[85%] bg-panel-elevated':'')} key={m.id}>
-            <header className="flex flex-wrap items-center gap-3 mb-3"><span className="font-semibold text-sm">{m.role==='user'?'You':'DeepWeaver'}</span><Status value={m.status}/><span className="text-xs text-[#94A3B8]"><When iso={m.created_at}/></span></header>
+            <header className="flex flex-wrap items-center gap-3 mb-3"><span className="font-semibold text-sm">{m.role==='user'?'You':'DeepWeaver'}</span><Status value={m.status}/><span className="text-xs text-[var(--ci-foreground-muted)]"><When iso={m.created_at}/></span></header>
             {scopedRun&&!run&&<p className="mb-3 text-xs text-accent-soft">Scoped to: {scopedRun.topic}</p>}
             <Markdown content={m.content||'(No saved content)'}/>
             {run&&<button className={secondary+' mt-4'} onClick={()=>p.onInspect(run.id)}>View research artifacts</button>}
@@ -53,7 +53,7 @@ export function ResearchChatView(p:Props){
         <textarea id="query" value={draft} disabled={locked} onChange={e=>setDraft(e.target.value)} maxLength={20000} rows={4}
           onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit();}}}
           placeholder={scope?'Ask about the selected report…':'Enter a research topic…'} className={field+' w-full resize-y'}/>
-        <div className="flex justify-between items-center"><span className="text-xs text-[#94A3B8]">{scope?'Report-scoped Q&A':'Full research · persisted report'}</span><button type="submit" disabled={locked||!draft.trim()} className={action+' flex items-center gap-2'}><Send size={14}/>Send</button></div>
+        <div className="flex justify-between items-center"><span className="text-xs text-[var(--ci-foreground-muted)]">{scope?'Report-scoped Q&A':'Full research · persisted report'}</span><button type="submit" disabled={locked||!draft.trim()} className={action+' flex items-center gap-2'}><Send size={14}/>Send</button></div>
       </form>
     </>}
   </div>;
