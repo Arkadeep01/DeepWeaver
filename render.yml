@@ -13,7 +13,11 @@ services:
       - key: DEEPWEAVER_ENV
         value: production
       - key: DEEPWEAVER_AUTH_MODE
-        value: jwt
+        value: bearer
+      - key: DEEPWEAVER_API_TOKEN
+        sync: false
+      - key: DEEPWEAVER_OWNER_ID
+        sync: false
       - key: DEEPWEAVER_JWT_SCOPE
         value: deepweaver:access
       - key: DEEPWEAVER_JWT_ISSUER

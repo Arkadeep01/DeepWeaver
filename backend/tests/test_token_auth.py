@@ -99,6 +99,18 @@ def main():
             conn.close()
         check(client.get("/api/health/db", headers=h_b).status_code == 401, "revoked token rejected")
 
+        os.environ["DEEPWEAVER_AUTH_MODE"] = "bearer"
+        bearer_app = create_app(answerer=lambda q, ctx: "ok", stream_answerer=None)
+        with TestClient(bearer_app) as bearer_client:
+            check(bearer_client.get("/api/health").status_code == 200, "bearer mode public health")
+            gc = bearer_client.post("/api/auth/generate-token")
+            check(gc.status_code == 201, "bearer mode public token generation")
+            owner_c = gc.json()["owner_id"]
+            h_c = {"Authorization": f"Bearer {gc.json()['access_token']}"}
+            check(bearer_client.get("/api/health/db", headers=h_s).status_code == 200, "bearer mode static token authenticates")
+            check(bearer_client.get("/api/health/db", headers=h_c).status_code == 200, "bearer mode generated token authenticates")
+            check(bearer_client.get("/api/health/db", headers={"Authorization": "Bearer invalid-token-value-xxxxxxxxxxxxxxxx"}).status_code == 401, "bearer mode invalid token rejected")
+
         # rate limit
         os.environ["DEEPWEAVER_TOKEN_GENERATE_LIMIT"] = "1"
         os.environ["DEEPWEAVER_TOKEN_GENERATE_WINDOW_SECONDS"] = "3600"
@@ -122,7 +134,7 @@ def main():
         conn.execute("BEGIN IMMEDIATE")
         for owner_id, cid in created_conversation_ids:
             conn.execute("DELETE FROM conversations WHERE id=? AND user_id=?", (cid, owner_id))
-        conn.execute("DELETE FROM api_tokens WHERE owner_id IN (?,?)", (owner_a, owner_b))
+        conn.execute("DELETE FROM api_tokens WHERE owner_id IN (?,?,?)", (owner_a, owner_b, owner_c))
         conn.commit()
     finally:
         conn.close()
